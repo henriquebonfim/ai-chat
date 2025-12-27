@@ -2,12 +2,18 @@ FROM oven/bun:1 AS base
 
 WORKDIR /app
 
+# Copy package files
 COPY package.json bun.lock* ./
 
+# Install dependencies
 RUN bun install --frozen-lockfile
 
-COPY . .
+# Copy source code
+COPY src/ ./src/
+COPY tsconfig.json ./
 
+# Expose port
 EXPOSE 8080
 
-CMD ["bun", "run", "server.ts"]
+# Start the server
+CMD ["bun", "run", "src/server/index.ts"]

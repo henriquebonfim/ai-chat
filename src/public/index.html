@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chat</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
   </head>
 
   <body>
@@ -21,7 +21,9 @@
               stroke="currentColor"
               stroke-width="2"
             >
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              <path
+                d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+              ></path>
             </svg>
             <span>Chat</span>
           </div>
@@ -53,7 +55,11 @@
 
       <footer class="input-area">
         <div class="input-wrapper">
-          <textarea id="message-input" placeholder="Message..." autofocus></textarea>
+          <textarea
+            id="message-input"
+            placeholder="Message..."
+            autofocus
+          ></textarea>
           <button id="send-button" aria-label="Send message">
             <svg
               width="20"
@@ -68,10 +74,12 @@
             </svg>
           </button>
         </div>
-        <p class="disclaimer">AI can make mistakes. Consider checking important information.</p>
+        <p class="disclaimer">
+          AI can make mistakes. Consider checking important information.
+        </p>
       </footer>
     </div>
 
-    <script src="dom.js"></script>
+    <script src="js/app.js" type="module"></script>
   </body>
 </html>

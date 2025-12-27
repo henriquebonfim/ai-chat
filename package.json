@@ -1,16 +1,19 @@
 {
-  "name": "bun-genai",
+  "name": "ai-docker-chat",
   "version": "1.0.0",
-  "description": "A simple chatbot web application built with Bun that connects to a local LLM service",
+  "description": "A lightweight chatbot web application built with Bun that connects to local LLM services",
   "type": "module",
   "scripts": {
-    "start": "bun run server.ts",
-    "dev": "bun --watch run server.ts",
+    "start": "bun run src/server/index.ts",
+    "dev": "bun --watch run src/server/index.ts",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "prettier": "^3.7.4"
+    "bun-types": "latest",
+    "prettier": "^3.7.4",
+    "typescript": "^5.0.0"
   }
 }

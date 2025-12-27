@@ -1,9 +1,11 @@
 # 🤖 AI Docker Chat
 
-A lightweight, real-time chatbot web application built with [Bun](https://bun.sh) that connects to local LLM services via Docker Model Runner.
+A lightweight, real-time chatbot with context window web application built with [Bun](https://bun.sh) that connects to local LLM services via Docker Model Runner.
 
-![Application Screenshot](image.png)
+![Chat Screenshot](image.png)
+![History Screenshot](chat.png)
 ![Docker Architecture](docker.png)
+
 ---
 
 ## ✨ Features
@@ -16,7 +18,6 @@ A lightweight, real-time chatbot web application built with [Bun](https://bun.sh
 - 🔌 **Model Agnostic** — Works with any OpenAI-compatible LLM API
 
 ---
-
 
 ## 📋 Prerequisites
 
@@ -61,10 +62,10 @@ bun run start
 
 ## ⚙️ Configuration
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `PORT` | Server port | `8080` |
-| `LLM_MODEL_URL` | LLM API base URL | — |
+| Variable         | Description      | Default   |
+| ---------------- | ---------------- | --------- |
+| `PORT`           | Server port      | `8080`    |
+| `LLM_MODEL_URL`  | LLM API base URL | —         |
 | `LLM_MODEL_NAME` | Model identifier | `unknown` |
 
 ---
@@ -73,13 +74,30 @@ bun run start
 
 ```
 ai-docker-chat/
-├── server.ts        # Bun server with LLM API integration
-├── index.html       # Chat UI template
-├── style.css        # Application styles
-├── dom.js           # Frontend JavaScript (chat logic)
-├── Dockerfile       # Container build configuration
-├── compose.yml      # Docker Compose orchestration
-└── package.json     # Project metadata & scripts
+├── src/
+│   ├── server/              # Backend server code
+│   │   ├── index.ts         # Server entry point
+│   │   ├── config.ts        # Configuration management
+│   │   ├── static.ts        # Static file serving
+│   │   ├── types.ts         # TypeScript type definitions
+│   │   ├── api/
+│   │   │   └── chat.ts      # Chat API endpoint
+│   │   └── services/
+│   │       └── llm.ts       # LLM service integration
+│   └── public/              # Frontend static files
+│       ├── index.html       # Chat UI template
+│       ├── css/
+│       │   └── style.css    # Application styles
+│       └── js/
+│           ├── app.js       # Main application entry
+│           ├── chat-ui.js   # UI rendering utilities
+│           └── chat-api.js  # API client
+├── Dockerfile               # Container build configuration
+├── compose.yml              # Docker Compose orchestration
+├── tsconfig.json            # TypeScript configuration
+├── .prettierrc              # Code formatting config
+├── .env.example             # Environment template
+└── package.json             # Project metadata & scripts
 ```
 
 ---
@@ -93,6 +111,7 @@ GET /health
 ```
 
 **Response:**
+
 ```json
 { "status": "ok" }
 ```
@@ -113,6 +132,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 { "response": "I'm doing well! How can I help you today?" }
 ```
@@ -121,12 +141,13 @@ Content-Type: application/json
 
 ## 🛠️ Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `bun run start` | Start production server |
-| `bun run dev` | Start dev server with hot reload |
-| `bun run format` | Format code with Prettier |
-| `bun run format:check` | Check code formatting |
+| Command                | Description                      |
+| ---------------------- | -------------------------------- |
+| `bun run start`        | Start production server          |
+| `bun run dev`          | Start dev server with hot reload |
+| `bun run typecheck`    | Run TypeScript type checking     |
+| `bun run format`       | Format code with Prettier        |
+| `bun run format:check` | Check code formatting            |
 
 ---
 
@@ -158,7 +179,6 @@ docker compose watch
 3. Commit your changes (`git commit -m 'Add amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
-
 
 ---
 
