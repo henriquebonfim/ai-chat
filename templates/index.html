@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+    <link rel="icon" href="/static/favicon.ico">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg: #fff; --bg2: #f7f7f8; --text: #1a1a1a; --text2: #666; --accent: #0078D7; --border: #e5e5e5; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+        .app { display: flex; flex-direction: column; height: 100vh; max-width: 800px; margin: 0 auto; }
+        .header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 18px; color: var(--accent); }
+        .model-badge { font-size: 12px; padding: 4px 10px; background: var(--bg2); border-radius: 20px; color: var(--text2); }
+        #chat-box { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+        .welcome { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text2); gap: 8px; }
+        .welcome h2 { color: var(--text); }
+        .message { padding: 12px 16px; border-radius: 12px; max-width: 80%; animation: fadeIn .3s; font-size: 15px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } }
+        .user { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+        .bot { background: var(--bg2); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .loading { color: var(--text2); font-style: italic; align-self: flex-start; }
+        .input-area { padding: 16px 24px 24px; }
+        .input-wrap { display: flex; gap: 12px; padding: 12px 16px; background: var(--bg2); border-radius: 12px; border: 1px solid var(--border); }
+        .input-wrap:focus-within { border-color: var(--accent); }
+        #msg { flex: 1; border: none; background: transparent; font-size: 15px; font-family: inherit; resize: none; outline: none; max-height: 150px; }
+        #send { width: 40px; height: 40px; border: none; background: var(--accent); color: #fff; border-radius: 8px; cursor: pointer; }
+        #send:disabled { opacity: .5; }
+        .bot p { margin: 0 0 10px; } .bot p:last-child { margin: 0; }
+        .bot h1,.bot h2,.bot h3 { margin: 12px 0 6px; font-weight: 600; }
+        .bot ul,.bot ol { margin: 8px 0; padding-left: 20px; }
+        .bot code { background: rgba(0,0,0,.06); padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: .9em; }
+        .bot pre { background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 10px 0; }
+        .bot pre code { background: none; padding: 0; color: inherit; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header"><h1>Chat</h1><span class="model-badge" id="model">Loading...</span></div>
+    <div id="chat-box"><div class="welcome"><h2>How can I help?</h2><p>Ask me anything</p></div></div>
+    <div class="input-area"><div class="input-wrap">
+        <textarea id="msg" placeholder="Message..." rows="1"></textarea>
+        <button id="send">➤</button>
+    </div></div>
+</div>
+<script>
+const $ = id => document.getElementById(id), box = $('chat-box'), msg = $('msg'), btn = $('send');
+let history = [];
+
+const add = (role, text) => {
+    box.querySelector('.welcome')?.remove();
+    const d = document.createElement('div');
+    d.className = `message ${role}`;
+    role === 'user' ? d.textContent = text : d.innerHTML = marked.parse(text);
+    box.append(d); box.scrollTop = box.scrollHeight;
+};
+
+const send = async () => {
+    const m = msg.value.trim(); if (!m) return;
+    add('user', m); msg.value = ''; msg.style.height = 'auto';
+    btn.disabled = true;
+    const ld = document.createElement('div'); ld.className = 'loading'; ld.textContent = 'Thinking...';
+    box.append(ld); box.scrollTop = box.scrollHeight;
+    try {
+        const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message: m, history}), signal: AbortSignal.timeout(60000)}).then(r => r.json());
+        ld.remove();
+        add('bot', r.error ? 'Error occurred.' : r.response);
+        if (!r.error) { history.push({role: 'user', content: m}, {role: 'assistant', content: r.response}); history = history.slice(-20); }
+    } catch { ld.remove(); add('bot', 'Request failed.'); }
+    btn.disabled = false; msg.focus();
+};
+
+msg.addEventListener('input', () => { msg.style.height = 'auto'; msg.style.height = Math.min(msg.scrollHeight, 150) + 'px'; });
+msg.addEventListener('keydown', e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), send()));
+btn.addEventListener('click', send);
+fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: '!modelinfo'})})
+    .then(r => r.json()).then(d => $('model').textContent = d.model || 'AI').catch(() => {});
+</script>
+</body>
+</html>
