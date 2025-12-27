@@ -1,0 +1,10 @@
+node_modules
+bun.lock
+.git
+.gitignore
+.dockerignore
+.env
+.env.*
+*.md
+Dockerfile
+compose.yml

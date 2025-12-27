@@ -1,0 +1,16 @@
+{
+  "name": "bun-genai",
+  "version": "1.0.0",
+  "description": "A simple chatbot web application built with Bun that connects to a local LLM service",
+  "type": "module",
+  "scripts": {
+    "start": "bun run server.ts",
+    "dev": "bun --watch run server.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "prettier": "^3.7.4"
+  }
+}
